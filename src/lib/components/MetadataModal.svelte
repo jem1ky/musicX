@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { _ } from "svelte-i18n";
+    import { _, isLoading } from "svelte-i18n";
     import type { Track } from "$lib/api/tauri";
     import { invoke } from "@tauri-apps/api/core";
     import { loadLibrary } from "$lib/stores/library";
@@ -97,6 +97,13 @@
         return KEY_LABELS[key] ?? key.replace(/([A-Z])/g, " $1").trim();
     }
 
+    function translatedKey(key: string): string {
+        const id = `metadata.field.${key}`;
+        if ($isLoading) return formatKey(key);
+        const result = $_(id, { default: formatKey(key) });
+        return result === id ? formatKey(key) : result;
+    }
+
     function handleBackdropClick(e: MouseEvent) {
         if ((e.target as HTMLElement).classList.contains("modal-backdrop")) {
             onClose();
@@ -141,7 +148,7 @@
                     <label>{$_('metadata.editArtist')}<input bind:value={artist} required maxlength="512" /></label>
                     <label>{$_('metadata.editAlbum')}<input bind:value={album} required maxlength="512" /></label>
                     {#each fieldNames as key}
-                        <label>{$_(`metadata.field.${key}`, { default: formatKey(key) })}
+                        <label>{translatedKey(key)}
                             {#if key === "Lyrics"}<textarea bind:value={fields[key]} rows="5"></textarea>
                             {:else}<input bind:value={fields[key]} maxlength="512" />{/if}
                         </label>
@@ -212,7 +219,7 @@
                             {#if value && key !== "Lyrics"}
                                 <div class="metadata-row">
                                     <span class="meta-key"
-                                        >{$_(`metadata.field.${key}`, { default: formatKey(key) })}</span
+                                        >{translatedKey(key)}</span
                                     >
                                     <span class="meta-value">{value}</span>
                                 </div>
