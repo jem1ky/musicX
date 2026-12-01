@@ -1045,6 +1045,20 @@
     "rescanComplete": "Rescan complete: {parts}"
   },
   "metadata": {
+    "errors": {
+      "numeric": "“{field}” must be an integer from 0 to 4294967295 or left empty.",
+      "unsupported": "“{field}” is not supported by this file format.",
+      "notFound": "The track was not found in the library.",
+      "localOnly": "Only local files with direct access can be edited.",
+      "required": "Enter a title, artist and album.",
+      "duplicate": "A track with these tags already exists in the library.",
+      "format": "Could not create tags for this format.",
+      "coverSize": "The cover exceeds 10 MB.",
+      "invalidCover": "Could not read the cover image.",
+      "coverFormat": "Choose a JPEG or PNG image.",
+      "savedButRefreshFailed": "Tags were saved, but the library could not be updated. Rescan your library.",
+      "saveFailed": "Could not save tags. Check the file and write permissions."
+    },
     "field": {
       "TrackTitle": "Title",
       "TrackArtist": "Artist",
