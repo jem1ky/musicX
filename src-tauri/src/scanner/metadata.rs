@@ -558,6 +558,8 @@ fn collect_all_metadata(tag: &LoftyTag) -> Option<String> {
         ItemKey::Isrc,
         ItemKey::Label,
         ItemKey::CatalogNumber,
+        ItemKey::CopyrightMessage,
+        ItemKey::ContentGroup,
         ItemKey::Comment,
         ItemKey::Lyrics,
         ItemKey::UnsyncLyrics, // added in lofty 0.23.0 . both of them are viable hence both of them are kept

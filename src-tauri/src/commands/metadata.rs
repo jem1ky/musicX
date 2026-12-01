@@ -15,6 +15,174 @@ use tauri::{command, AppHandle, Emitter, State};
 
 use crate::db::{self, Database};
 
+/// Edit the basic tags of an existing local library track.
+#[derive(serde::Deserialize)]
+pub struct EditTrackTags {
+    title: String,
+    artist: String,
+    album: String,
+    #[serde(default)]
+    fields: std::collections::HashMap<String, String>,
+    cover: Option<String>,
+    #[serde(default)]
+    remove_cover: bool,
+}
+
+#[command]
+pub async fn edit_track_tags(
+    track_id: i64,
+    tags: EditTrackTags,
+    state: State<'_, Database>,
+) -> Result<db::queries::Track, String> {
+    let track = {
+        let conn = state.conn.lock().map_err(|e| e.to_string())?;
+        db::queries::get_track_by_id(&conn, track_id)
+            .map_err(|e| e.to_string())?
+            .ok_or("Track not found")?
+    };
+    if track.path.contains("://") || !Path::new(&track.path).is_file() {
+        return Err("Only local files with direct filesystem access can be edited".into());
+    }
+    let clean = |s: &str| s.trim().to_string();
+    let title = clean(&tags.title);
+    let artist = clean(&tags.artist);
+    let album = clean(&tags.album);
+    if title.is_empty() || artist.is_empty() || album.is_empty() {
+        return Err("Title, artist and album must not be empty".into());
+    }
+    let hash = crate::scanner::metadata::generate_content_hash(
+        Some(&title), Some(&artist), Some(&album), track.duration,
+    );
+    {
+        let conn = state.conn.lock().map_err(|e| e.to_string())?;
+        let duplicate: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tracks WHERE content_hash = ?1 AND id != ?2)",
+            rusqlite::params![hash, track_id], |row| row.get(0),
+        ).map_err(|e| e.to_string())?;
+        if duplicate { return Err("These tags match another track in the library".into()); }
+    }
+    let path = Path::new(&track.path);
+    let cover_changed = tags.remove_cover || tags.cover.is_some();
+    write_edited_tags(path, &tags, &title, &artist, &album)?;
+    let parsed = crate::scanner::extract_metadata(&track.path)
+        .ok_or("Tags were saved, but the file could not be rescanned")?;
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    let (id, _) = db::queries::insert_or_update_track(&conn, &parsed)
+        .map_err(|e| format!("Tags were saved, but the library could not be updated: {e}"))?;
+    if id != track_id { return Err("Tags were saved, but the library could not be updated; rescan the library".into()); }
+    if cover_changed && parsed.track_cover.is_none() {
+        db::queries::update_track_cover_path(&conn, id, None).map_err(|e| e.to_string())?;
+    }
+    crate::scanner::cover_storage::persist_track_covers(&conn, id, &parsed);
+    db::queries::get_track_by_id(&conn, id).map_err(|e| e.to_string())?
+        .ok_or_else(|| "Tags were saved, but the track could not be reloaded".into())
+}
+
+fn write_edited_tags(path: &Path, tags: &EditTrackTags, title: &str, artist: &str, album: &str) -> Result<(), String> {
+    let cover_changed = tags.remove_cover || tags.cover.is_some();
+    let mut file = Probe::open(path).map_err(|e| e.to_string())?
+        .read().map_err(|e| e.to_string())?;
+    if file.primary_tag().is_none() {
+        file.insert_tag(Tag::new(file.primary_tag_type()));
+    }
+    let tag = file.primary_tag_mut().ok_or("Cannot create tag for this format")?;
+    tag.set_title(title.to_string());
+    tag.set_artist(artist.to_string());
+    tag.set_album(album.to_string());
+    use lofty::tag::ItemKey;
+    let keys = [
+        ("AlbumArtist", ItemKey::AlbumArtist), ("Composer", ItemKey::Composer),
+        ("Genre", ItemKey::Genre), ("TrackNumber", ItemKey::TrackNumber),
+        ("TrackTotal", ItemKey::TrackTotal), ("DiscNumber", ItemKey::DiscNumber),
+        ("DiscTotal", ItemKey::DiscTotal), ("Year", ItemKey::Year),
+        ("Bpm", ItemKey::Bpm), ("Isrc", ItemKey::Isrc), ("Label", ItemKey::Label),
+        ("CatalogNumber", ItemKey::CatalogNumber), ("Comment", ItemKey::Comment),
+        ("Lyrics", ItemKey::UnsyncLyrics), ("Language", ItemKey::Language),
+        ("CopyrightMessage", ItemKey::CopyrightMessage), ("ContentGroup", ItemKey::ContentGroup),
+    ];
+    for (name, key) in keys {
+        if let Some(value) = tags.fields.get(name) {
+            if matches!(name, "TrackNumber" | "TrackTotal" | "DiscNumber" | "DiscTotal" | "Year" | "Bpm")
+                && !value.trim().is_empty() && value.trim().parse::<u32>().is_err() {
+                return Err(format!("{name} must be a non-negative number"));
+            }
+            tag.remove_key(key.clone());
+            if name == "Lyrics" { tag.remove_key(ItemKey::Lyrics); }
+            if !value.trim().is_empty() && !tag.insert_text(key, value.trim().to_string()) {
+                return Err(format!("{name} is not supported by this audio format"));
+            }
+        }
+    }
+    if cover_changed {
+        tag.remove_picture_type(PictureType::CoverFront);
+        if let Some(encoded) = &tags.cover {
+            use base64::Engine;
+            if encoded.len() > 14_000_000 { return Err("Cover image exceeds 10 MB".into()); }
+            let bytes = base64::engine::general_purpose::STANDARD.decode(encoded)
+                .map_err(|_| "Invalid cover image")?;
+            if bytes.len() > 10 * 1024 * 1024 { return Err("Cover image exceeds 10 MB".into()); }
+            let mime = if bytes.starts_with(&[0xff, 0xd8, 0xff]) { MimeType::Jpeg }
+                else if bytes.starts_with(b"\x89PNG\r\n\x1a\n") { MimeType::Png }
+                else { return Err("Cover must be a JPEG or PNG image".into()); };
+            tag.push_picture(Picture::unchecked(bytes).pic_type(PictureType::CoverFront).mime_type(mime).into());
+        }
+    }
+    tag.save_to_path(path, WriteOptions::default()).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tag_edit_tests {
+    use super::*;
+
+    #[test]
+    fn edits_wav_tags_without_erasing_unmodified_fields() {
+        let path = std::env::temp_dir().join(format!("audion-tags-{}.wav", uuid::Uuid::new_v4()));
+        // One second of silent, mono PCM audio.
+        let mut wav = Vec::new();
+        wav.extend_from_slice(b"RIFF");
+        wav.extend_from_slice(&(36u32 + 16000).to_le_bytes());
+        wav.extend_from_slice(b"WAVEfmt ");
+        wav.extend_from_slice(&16u32.to_le_bytes());
+        wav.extend_from_slice(&1u16.to_le_bytes());
+        wav.extend_from_slice(&1u16.to_le_bytes());
+        wav.extend_from_slice(&8000u32.to_le_bytes());
+        wav.extend_from_slice(&16000u32.to_le_bytes());
+        wav.extend_from_slice(&2u16.to_le_bytes());
+        wav.extend_from_slice(&16u16.to_le_bytes());
+        wav.extend_from_slice(b"data");
+        wav.extend_from_slice(&16000u32.to_le_bytes());
+        wav.resize(wav.len() + 16000, 0);
+        std::fs::write(&path, wav).unwrap();
+        let mut fields = std::collections::HashMap::new();
+        fields.insert("Genre".into(), "Rock".into());
+        let mut tags = EditTrackTags { title: "A".into(), artist: "B".into(), album: "C".into(), fields, cover: None, remove_cover: false };
+        write_edited_tags(&path, &tags, "A", "B", "C").unwrap();
+        tags.fields.clear();
+        write_edited_tags(&path, &tags, "New", "B", "C").unwrap();
+        let file = Probe::open(&path).unwrap().read().unwrap();
+        let tag = file.primary_tag().unwrap();
+        assert_eq!(tag.title().as_deref(), Some("New"));
+        assert_eq!(tag.genre().as_deref(), Some("Rock"));
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn edits_available_format_fixtures() {
+        let Ok(dir) = std::env::var("AUDION_TAG_FIXTURES") else { return };
+        for ext in ["mp3", "flac", "ogg", "opus", "m4a", "wav"] {
+            let source = Path::new(&dir).join(format!("01 TempleOS Hymn Risen (Remix).{ext}"));
+            let target = std::env::temp_dir().join(format!("audion-{}.{}", uuid::Uuid::new_v4(), ext));
+            std::fs::copy(source, &target).unwrap();
+            let tags = EditTrackTags { title: "Test".into(), artist: "Artist".into(), album: "Album".into(), fields: Default::default(), cover: None, remove_cover: false };
+            write_edited_tags(&target, &tags, "Test", "Artist", "Album").unwrap();
+            let file = Probe::open(&target).unwrap().read().unwrap();
+            assert_eq!(file.primary_tag().unwrap().title().as_deref(), Some("Test"), "{ext}");
+            std::fs::remove_file(target).unwrap();
+        }
+    }
+}
+
 #[derive(serde::Deserialize)]
 pub struct DownloadAudioInput {
     pub url: String,
