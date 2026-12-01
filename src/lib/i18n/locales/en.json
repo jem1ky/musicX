@@ -1045,6 +1045,15 @@
     "rescanComplete": "Rescan complete: {parts}"
   },
   "metadata": {
+    "coverLabel": "Cover image (JPEG or PNG)",
+    "removeCover": "Remove embedded cover",
+    "invalidCover": "Choose a JPEG or PNG image up to 10 MB.",
+    "editTags": "Edit tags",
+    "editTitle": "Title",
+    "editArtist": "Artist",
+    "editAlbum": "Album",
+    "cancelEdit": "Cancel",
+    "saveTags": "Save",
     "bitrate": "Bitrate",
     "embeddedLyrics": "Embedded Lyrics",
     "embeddedTags": "Embedded Tags",

@@ -1,9 +1,62 @@
 <script lang="ts">
     import { _ } from "svelte-i18n";
     import type { Track } from "$lib/api/tauri";
+    import { invoke } from "@tauri-apps/api/core";
+    import { loadLibrary } from "$lib/stores/library";
 
     export let track: Track;
     export let onClose: () => void;
+
+    let editing = false;
+    let saving = false;
+    let error = "";
+    let title = track.title ?? "";
+    let artist = track.artist ?? "";
+    let album = track.album ?? "";
+    const fieldNames = ["AlbumArtist", "Genre", "Year", "TrackNumber", "TrackTotal", "DiscNumber", "DiscTotal", "Composer", "Comment", "Bpm", "Isrc", "Language", "Label", "CatalogNumber", "CopyrightMessage", "ContentGroup", "Lyrics"];
+    let fields: Record<string, string> = {};
+    let initialFields: Record<string, string> = {};
+    let cover: string | null = null;
+    let coverPreview = "";
+    let removeCover = false;
+
+    function startEditing() {
+        fields = Object.fromEntries(fieldNames.map(key => [key, metadata?.[key] ?? (key === "Lyrics" ? metadata?.UnsyncLyrics : "") ?? ""]));
+        initialFields = { ...fields };
+        editing = true;
+    }
+
+    function selectCover(event: Event) {
+        const selected = (event.currentTarget as HTMLInputElement).files?.[0];
+        if (!selected) return;
+        if (selected.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png"].includes(selected.type)) {
+            error = $_('metadata.invalidCover');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            coverPreview = String(reader.result);
+            cover = coverPreview.split(",")[1];
+            removeCover = false;
+            error = "";
+        };
+        reader.readAsDataURL(selected);
+    }
+
+    async function saveTags() {
+        saving = true;
+        error = "";
+        try {
+            const changedFields = Object.fromEntries(Object.entries(fields).filter(([key, value]) => value !== initialFields[key]));
+            await invoke("edit_track_tags", { trackId: track.id, tags: { title, artist, album, fields: changedFields, cover: removeCover ? null : cover, remove_cover: removeCover } });
+            await loadLibrary();
+            onClose();
+        } catch (e) {
+            error = String(e);
+        } finally {
+            saving = false;
+        }
+    }
 
     // Parse metadata_json into a display-friendly object
     $: metadata = (() => {
@@ -80,6 +133,29 @@
         </header>
 
         <div class="modal-body">
+            {#if !editing}
+                <button class="edit-button" on:click={startEditing}>{$_('metadata.editTags')}</button>
+            {:else}
+                <form class="tag-form" on:submit|preventDefault={saveTags}>
+                    <label>{$_('metadata.editTitle')}<input bind:value={title} required maxlength="512" /></label>
+                    <label>{$_('metadata.editArtist')}<input bind:value={artist} required maxlength="512" /></label>
+                    <label>{$_('metadata.editAlbum')}<input bind:value={album} required maxlength="512" /></label>
+                    {#each fieldNames as key}
+                        <label>{$_(`metadata.field.${key}`, { default: formatKey(key) })}
+                            {#if key === "Lyrics"}<textarea bind:value={fields[key]} rows="5"></textarea>
+                            {:else}<input bind:value={fields[key]} maxlength="512" />{/if}
+                        </label>
+                    {/each}
+                    <label>{$_('metadata.coverLabel')}<input type="file" accept="image/jpeg,image/png" on:change={selectCover} /></label>
+                    {#if coverPreview && !removeCover}<img class="cover-preview" src={coverPreview} alt={$_('metadata.coverLabel')} />{/if}
+                    <label class="cover-remove"><input type="checkbox" bind:checked={removeCover} /> {$_('metadata.removeCover')}</label>
+                    {#if error}<p role="alert">{error}</p>{/if}
+                    <div class="tag-actions">
+                        <button type="button" disabled={saving} on:click={() => editing = false}>{$_('metadata.cancelEdit')}</button>
+                        <button type="submit" disabled={saving}>{$_('metadata.saveTags')}</button>
+                    </div>
+                </form>
+            {/if}
             <!-- Core info always shown -->
             <section class="metadata-section">
                 <h3 class="section-label">{$_('metadata.fileInfo')}</h3>
@@ -162,6 +238,13 @@
 </div>
 
 <style>
+    .tag-form { display: grid; gap: 0.75rem; }
+    .tag-form label { display: grid; gap: 0.3rem; color: var(--text-secondary); font-size: 0.85rem; }
+    .tag-form input, .tag-form textarea { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.65rem; }
+    .tag-form .cover-remove { display: flex; align-items: center; }
+    .cover-preview { width: 100px; height: 100px; object-fit: cover; }
+    .edit-button, .tag-actions button { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.6rem 1rem; cursor: pointer; }
+    .tag-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
     .modal-backdrop {
         position: fixed;
         inset: 0;
