@@ -19,6 +19,28 @@
     let cover: string | null = null;
     let coverPreview = "";
     let removeCover = false;
+    const numericFields = ["TrackNumber", "TrackTotal", "DiscNumber", "DiscTotal", "Year", "Bpm"];
+
+    function describeSaveError(value: unknown): string {
+        const message = String(value);
+        const numeric = message.match(/^(\w+) must be a non-negative number$/);
+        if (numeric) return $_('metadata.errors.numeric', { values: { field: translatedKey(numeric[1]) } });
+        const unsupported = message.match(/^(\w+) is not supported by this audio format$/);
+        if (unsupported) return $_('metadata.errors.unsupported', { values: { field: translatedKey(unsupported[1]) } });
+        const known: Record<string, string> = {
+            'Track not found': 'notFound',
+            'Only local files with direct filesystem access can be edited': 'localOnly',
+            'Title, artist and album must not be empty': 'required',
+            'These tags match another track in the library': 'duplicate',
+            'Cannot create tag for this format': 'format',
+            'Cover image exceeds 10 MB': 'coverSize',
+            'Invalid cover image': 'invalidCover',
+            'Cover must be a JPEG or PNG image': 'coverFormat',
+        };
+        if (known[message]) return $_(`metadata.errors.${known[message]}`);
+        if (message.startsWith('Tags were saved, but')) return $_('metadata.errors.savedButRefreshFailed');
+        return $_('metadata.errors.saveFailed');
+    }
 
     function startEditing() {
         fields = Object.fromEntries(fieldNames.map(key => [key, metadata?.[key] ?? (key === "Lyrics" ? metadata?.UnsyncLyrics : "") ?? ""]));
@@ -48,11 +70,19 @@
         error = "";
         try {
             const changedFields = Object.fromEntries(Object.entries(fields).filter(([key, value]) => value !== initialFields[key]));
+            for (const key of numericFields) {
+                const value = changedFields[key]?.trim();
+                if (value && (!/^\d+$/.test(value) || Number(value) > 4294967295)) {
+                    error = $_('metadata.errors.numeric', { values: { field: translatedKey(key) } });
+                    return;
+                }
+            }
             await invoke("edit_track_tags", { trackId: track.id, tags: { title, artist, album, fields: changedFields, cover: removeCover ? null : cover, remove_cover: removeCover } });
             await loadLibrary();
             onClose();
         } catch (e) {
-            error = String(e);
+            console.error('[Metadata editor] Save failed:', e);
+            error = describeSaveError(e);
         } finally {
             saving = false;
         }
@@ -150,7 +180,7 @@
                     {#each fieldNames as key}
                         <label>{translatedKey(key)}
                             {#if key === "Lyrics"}<textarea bind:value={fields[key]} rows="5"></textarea>
-                            {:else}<input bind:value={fields[key]} maxlength="512" />{/if}
+                            {:else}<input bind:value={fields[key]} maxlength="512" inputmode={numericFields.includes(key) ? 'numeric' : 'text'} />{/if}
                         </label>
                     {/each}
                     <label>{$_('metadata.coverLabel')}<input type="file" accept="image/jpeg,image/png" on:change={selectCover} /></label>
