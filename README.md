@@ -1,3 +1,11 @@
+## Проект: форк Audion
+
+Основа проекта — Audion, музыкальный плеер для локальной медиатеки. Цель форка — развивать собственную версию плеера с выпуском приложения для Windows (EXE) и Android (APK). Конкретные изменения функциональности и дизайна определяются отдельными задачами.
+
+Стек: Tauri 2, Rust, SvelteKit/Svelte 5, TypeScript, Vite и SQLite; Android-часть также использует Kotlin и Gradle. Требования к сборке и команды проекта приведены ниже в разделе Build from Source. Исходный проект распространяется по GPL-3.0-or-later; см. [LICENSE](LICENSE).
+
+Правила работы над форком находятся в [AGENTS.md](AGENTS.md), журнал изменений — в [CHANGELOG.md](CHANGELOG.md), документация — в [docs](docs/README.md).
+
 <p align="center">
   <img width="850" height="230" alt="AudionBanner" src="https://github.com/user-attachments/assets/8649842c-118a-4b24-a987-6bb4be6a9036" />
 </p>
