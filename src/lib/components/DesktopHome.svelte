@@ -613,19 +613,18 @@
 
     .greeting {
         font-size: 2rem;
-        font-weight: 800;
+        font-weight: 600;
         color: var(--text-primary);
-        letter-spacing: -0.02em;
     }
 
     .recap-launch-btn, .customize-home-btn {
         display: flex;
         align-items: center;
         gap: 8px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
         padding: 8px 16px;
-        border-radius: 20px;
+        border-radius: var(--radius-md);
         color: var(--text-primary);
         font-size: var(--font-size-base);
         font-weight: var(--font-weight-semibold);
@@ -635,8 +634,7 @@
 
     .recap-launch-btn:hover, .customize-home-btn:hover {
         background: rgba(255, 255, 255, 0.12);
-        transform: translateY(-1px);
-        border-color: var(--accent-primary);
+        border-color: var(--text-secondary);
     }
 
     .recap-launch-btn svg, .customize-home-btn svg {

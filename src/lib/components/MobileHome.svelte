@@ -805,7 +805,7 @@
         width: 100%;
         display: flex;
         align-items: center;
-        background: linear-gradient(135deg, #450af5, #8e44ad);
+        background: var(--accent-primary);
         border-radius: var(--radius-md);
         padding: var(--spacing-md);
         border: none;

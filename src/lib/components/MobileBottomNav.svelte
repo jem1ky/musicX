@@ -141,11 +141,7 @@
         width: 100%;
         height: calc(60px + env(safe-area-inset-bottom));
         background-color: var(--bg-base);
-        background: color-mix(in srgb, var(--bg-base) 82%, transparent);
-        backdrop-filter: blur(28px) saturate(190%);
-        -webkit-backdrop-filter: blur(28px) saturate(190%);
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+        border-top: 1px solid var(--border-color);
         display: flex;
         justify-content: space-around;
         align-items: flex-start;
@@ -166,10 +162,10 @@
         text-align: center;
         font-size: 10px;
         font-weight: var(--font-weight-medium);
-        gap: 3px;
+        gap: 4px;
         padding: 4px 12px;
         border-radius: var(--radius-sm);
-        transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), color 150ms ease;
+        transition: color var(--transition-fast);
         background: none;
         border: none;
         cursor: pointer;
@@ -179,7 +175,7 @@
     }
 
     .nav-item:active {
-        transform: scale(0.90);
+        opacity: 0.75;
     }
 
     .nav-item.active {

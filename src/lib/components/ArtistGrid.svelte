@@ -180,7 +180,7 @@
     primaryText={artist.name}
     secondaryText="{$_('artist.albums', { values: { count: artist.album_count } })} • {$_('artist.songs', { values: { count: artist.track_count } })}"
     variant="round"
-    coverBackground="linear-gradient(135deg, var(--accent-primary) 0%, #1a1a1a 100%)"
+    coverBackground="var(--bg-surface)"
     on:play={() => playArtist(artist)}
     on:pause={togglePlay}
   >
