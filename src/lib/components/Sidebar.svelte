@@ -911,10 +911,10 @@
     .nav-section-title {
         font-size: 0.6875rem;
         font-weight: var(--font-weight-bold);
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
+        text-transform: none;
+        letter-spacing: normal;
         color: var(--text-subdued);
-        margin-bottom: var(--spacing-md);
+        margin-bottom: var(--spacing-sm);
         padding-left: var(--spacing-md);
     }
 
@@ -930,10 +930,10 @@
         align-items: center;
         gap: var(--spacing-md);
         width: 100%;
-        padding: 12px var(--spacing-md);
+        padding: 8px var(--spacing-md);
         border-radius: var(--radius-md);
         color: var(--text-secondary);
-        transition: all var(--transition-fast);
+        transition: color var(--transition-fast), background-color var(--transition-fast);
         text-align: left;
         font-size: 0.9375rem;
         position: relative;

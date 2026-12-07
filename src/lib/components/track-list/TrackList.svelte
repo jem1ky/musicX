@@ -1206,8 +1206,8 @@
     border-bottom: 1px solid var(--border-color);
     font-size: 0.78rem;
     font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    text-transform: none;
+    letter-spacing: normal;
     line-height: 1.1;
     color: var(--text-subdued);
     background-color: var(--bg-base);
