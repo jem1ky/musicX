@@ -36,8 +36,8 @@
   $: exclusiveUnsupported = exclusiveCapability !== null && !exclusiveCapability.supported;
   $: exclusiveDisabled = outputDeviceDisabled || exclusiveUnsupported || exclusiveBusy;
   $: exclusiveDescription = exclusiveUnsupported
-    ? (exclusiveCapability?.reason ?? 'Not supported on this platform.')
-    : 'Exclusive device access, no DSP, no resample. Disables EQ, limiter, ReplayGain, crossfade and automix while active; software volume still applies. Other apps cannot use the device.';
+    ? $_('settings.exclusiveUnsupported')
+    : $_('settings.exclusiveDesc');
 
   async function handleToggleExclusive(enabled: boolean) {
     if (exclusiveBusy) return;
@@ -45,7 +45,7 @@
     exclusiveError = null;
     const ok = await appSettings.setExclusiveMode(enabled);
     if (!ok) {
-      exclusiveError = 'The output device refused exclusive access. Output stays shared.';
+      exclusiveError = $_('settings.exclusiveError');
     }
     exclusiveBusy = false;
   }
@@ -320,15 +320,15 @@
     <!-- 2b. Exclusive DAC Mode -->
     <SettingRow
       id="setting-exclusive-mode"
-      label="Exclusive DAC Mode"
+      label={$_('settings.exclusiveMode')}
       description={exclusiveDescription}
       disabled={exclusiveDisabled}
-      disabledReason={outputDeviceDisabled ? 'Requires Native or Rodio driver' : exclusiveCapability?.reason ?? undefined}
+      disabledReason={outputDeviceDisabled ? $_('settings.exclusiveRequiresNative') : exclusiveUnsupported ? $_('settings.exclusiveUnsupported') : undefined}
     >
       <div class="exclusive-control">
         <SettingToggle
           checked={$appSettings.exclusiveMode}
-          label="Toggle Exclusive DAC Mode"
+          label={$_('settings.exclusiveMode')}
           disabled={exclusiveDisabled}
           on:change={(e) => handleToggleExclusive(e.detail)}
         />
@@ -394,12 +394,12 @@
       <!-- 5b. Skip Silence (Intro/Outro RMS Dead-Air Trimming) -->
       <SettingRow
         id="setting-skip-silence"
-        label="Skip Silence"
-        description="Automatically trims dead-air intro and outro silence (< -60 dBFS RMS) preserving artistic mid-song pauses."
+        label={$_('settings.skipSilence')}
+        description={$_('settings.skipSilenceDesc')}
       >
         <SettingToggle
           checked={$appSettings.skipSilence}
-          label="Toggle Skip Silence"
+          label={$_('settings.skipSilence')}
           on:change={(e) => appSettings.setSkipSilence(e.detail)}
         />
       </SettingRow>
@@ -407,12 +407,12 @@
       <!-- 5c. Automix (Frequency-Selective Bass Handoff) -->
       <SettingRow
         id="setting-automix"
-        label="Automix (Smart Bass Handoff)"
-        description="Frequency-selective transition that swaps sub-bass (< 150 Hz) at midpoint to eliminate muddy low-end clash during crossfades."
+        label={$_('settings.automix')}
+        description={$_('settings.automixDesc')}
       >
         <SettingToggle
           checked={$appSettings.automixEnabled}
-          label="Toggle Automix Bass Handoff"
+          label={$_('settings.automix')}
           on:change={(e) => appSettings.setAutomix(e.detail)}
         />
       </SettingRow>
