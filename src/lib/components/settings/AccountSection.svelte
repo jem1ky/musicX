@@ -170,15 +170,7 @@
               <span class="setting-description" style="margin: 2px 0 6px 0; font-size: 0.8125rem;">
                 {$_('settings.runOwnServerDesc')}
               </span>
-              <a
-                href="https://github.com/dupitydumb/audion-server-docker"
-                target="_blank"
-                rel="noreferrer"
-                class="docker-guide-link"
-              >
-                {$_('settings.dockerSetupGuide')}
-                <Icon name="external-link" size={12} className="" />
-              </a>
+
             </div>
           </div>
         {/if}

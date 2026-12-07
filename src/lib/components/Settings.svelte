@@ -108,7 +108,7 @@
       id: "about",
       icon: "info",
       label: "About",
-      subtitle: "Version info, updates & support",
+      subtitle: "Version info and updates",
     },
   ];
 
@@ -901,7 +901,7 @@
       tab: "about",
       tabLabel: "About",
       title: "About Audion & Updates",
-      subtitle: "Version info, credits, release notes, and OTA update checks",
+      subtitle: "Version info, release notes, and OTA update checks",
       keywords: [
         "about",
         "version",
@@ -912,28 +912,6 @@
         "license",
         "github",
         "ota update",
-      ],
-    },
-    {
-      sectionId: "about",
-      targetElementId: "setting-support-audion",
-      tab: "about",
-      tabLabel: "About",
-      title: "Support Audion & Community Links",
-      subtitle:
-        "Ko-fi, Patreon, Discord server, Resonate playlists, and GitHub",
-      keywords: [
-        "support",
-        "donate",
-        "patreon",
-        "pro",
-        "kofi",
-        "ko-fi",
-        "discord",
-        "resonate",
-        "community",
-        "github",
-        "issues",
       ],
     },
   ];
