@@ -17,17 +17,18 @@
     import MenuBar from "./MenuBar.svelte";
     import Breadcrumbs from "./Breadcrumbs.svelte";
     import Icon from "$lib/components/Icon.svelte";
+    import { setMiniPlayer } from "$lib/stores/ui";
 
     const appWindow = getCurrentWindow();
     let isMaximized = false;
     let unlistenQuit: (() => void) | null = null;
 
-    function minimize() {
-        appWindow.minimize();
+    async function minimize() {
+        await setMiniPlayer(true);
     }
 
-    function minimizeToTray() {
-        appWindow.hide();
+    async function minimizeToTray() {
+        await setMiniPlayer(true);
     }
 
     async function toggleMaximize() {
@@ -35,9 +36,9 @@
         isMaximized = await appWindow.isMaximized();
     }
 
-    function close() {
+    async function close() {
         if ($appSettings.closeToTray) {
-            appWindow.hide();
+            await setMiniPlayer(true);
         } else {
             appWindow.close();
         }

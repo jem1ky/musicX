@@ -69,6 +69,7 @@
 
   let handleVisibilityChange: (() => void) | null = null;
   let unlistenRequestLastView: (() => void) | null = null;
+  let unlistenMinimize: (() => void) | null = null;
   let migrationPhase: "loading" | "success" | "errors" | "failed" = "loading";
   let migrationTracks = 0;
   let migrationAlbums = 0;
@@ -177,6 +178,26 @@
 
     // Detect platform early for Linux-specific fixes (asset:// -> file://)
     await initPlatformDetection();
+
+    // System taskbar minimization does not use the custom title-bar button.
+    if (isTauri() && !isAndroid()) {
+      const { getCurrentWindow } = await import('@tauri-apps/api/window');
+      const desktopWindow = getCurrentWindow();
+      let handlingMinimize = false;
+      unlistenMinimize = await desktopWindow.onResized(async () => {
+        if (handlingMinimize || get(isMiniPlayer)) return;
+        try {
+          if (!(await desktopWindow.isMinimized())) return;
+          handlingMinimize = true;
+          await desktopWindow.unminimize();
+          await setMiniPlayer(true);
+        } catch (error) {
+          console.error('[MiniPlayer] Could not handle system minimize:', error);
+        } finally {
+          handlingMinimize = false;
+        }
+      });
+    }
 
     initMobileDetection();
     await initAudioBackend();
@@ -362,6 +383,7 @@
   // Cleanup on component unmount
   onDestroy(() => {
     console.log("[App] Cleaning up on unmount");
+    unlistenMinimize?.();
 
     // Remove visibility change listener
     if (handleVisibilityChange) {
