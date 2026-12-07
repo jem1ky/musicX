@@ -748,7 +748,6 @@
     "toggleLastFm": "Toggle Last.fm",
     "authorizeLastfm": "Authorize on Last.fm ↗",
     "openingBrowser": "Opening Browser...",
-    "disconnect": "Disconnect",
     "user": "User",
     "connected": "Connected",
     "languageDesc": "Choose your preferred language for the interface",
@@ -776,7 +775,58 @@
     "togglePatreonButton": "Toggle Patreon Button",
     "toggleRemoteControl": "Toggle Remote Control",
     "toggleResonateButton": "Toggle Resonate Button",
-    "toggleStreamServerTracks": "Toggle Stream Server Tracks"
+    "toggleStreamServerTracks": "Toggle Stream Server Tracks",
+    "tabs": {
+      "general": {
+        "label": "General",
+        "subtitle": "Startup, language & shortcuts"
+      },
+      "sound": {
+        "label": "Sound",
+        "subtitle": "Audio driver, equalizer & replay gain"
+      },
+      "playback": {
+        "label": "Playback",
+        "subtitle": "Autoplay & lyrics settings"
+      },
+      "extensions": {
+        "label": "Extensions",
+        "subtitle": "Stream providers, metadata & lyrics services"
+      },
+      "library": {
+        "label": "Library",
+        "subtitle": "Music folders, covers & Subsonic"
+      },
+      "appearance": {
+        "label": "Appearance",
+        "subtitle": "Display mode, accent colors, wallpaper & animations"
+      },
+      "skins": {
+        "label": "Skins",
+        "subtitle": "Installed skins, themes & custom CSS"
+      },
+      "account": {
+        "label": "Account",
+        "subtitle": "Cloud profile, sync & scrobbling"
+      },
+      "privacy": {
+        "label": "Privacy & Data",
+        "subtitle": "Remote control & database tools"
+      },
+      "about": {
+        "label": "About",
+        "subtitle": "Version info and updates"
+      }
+    },
+    "exclusiveMode": "Exclusive DAC Mode",
+    "exclusiveDesc": "Uses the output device exclusively. EQ, limiter, ReplayGain, crossfade and automix are disabled; software volume remains available. Other apps cannot use the device.",
+    "exclusiveUnsupported": "Not supported on this platform.",
+    "exclusiveRequiresNative": "Requires a native audio driver.",
+    "exclusiveError": "The device refused exclusive access. Shared output remains active.",
+    "skipSilence": "Skip silence",
+    "skipSilenceDesc": "Trim silence at the beginning and end of tracks while preserving pauses within a song.",
+    "automix": "Automix bass handoff",
+    "automixDesc": "Switch low frequencies during crossfades to prevent overlapping bass."
   },
   "updatePopup": {
     "restartToUpdate": "Restart to update",

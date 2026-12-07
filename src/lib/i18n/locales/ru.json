@@ -53,7 +53,8 @@
     "showDetails": "Показать детали",
     "toggleMetadataTitle": "Показать дополнительные метаданные (формат, битрейт, источник)",
     "tracksReordered": "Порядок треков изменён",
-    "unknownFormat": "Неизвестный формат"
+    "unknownFormat": "Неизвестный формат",
+    "selectTracks": "Выбрать треки"
   },
   "album": {
     "loading": "Загрузка альбома…",
@@ -169,7 +170,13 @@
     "openSettings": "Открыть настройки",
     "search": "Поиск…",
     "playArtist": "Воспроизвести артиста",
-    "resumeArtist": "Продолжить воспроизведение артиста"
+    "resumeArtist": "Продолжить воспроизведение артиста",
+    "searchMusic": "Поиск треков, артистов и альбомов…",
+    "back": "Назад",
+    "delete": "Удалить",
+    "moveDown": "Переместить вниз",
+    "moveUp": "Переместить вверх",
+    "proceed": "Продолжить"
   },
   "player": {
     "nowPlaying": "Сейчас играет",
@@ -221,7 +228,8 @@
     "sleepTimerFade": "Плавное затухание громкости",
     "addedToPlaylist": "Добавлено в {name}",
     "deleteTrackConfirm": "Удалить «{title}» из библиотеки?",
-    "minutesLeft": "осталось {minutes} мин"
+    "minutesLeft": "осталось {minutes} мин",
+    "seek": "Перемотка"
   },
   "sidebar": {
     "subsonic": "Subsonic",
@@ -250,7 +258,8 @@
     "scanFailed": "Не удалось просканировать папку с музыкой",
     "update": "Обновить",
     "updateInstalledTooltip": "Обновление установлено · нажмите для перезапуска",
-    "viewUpdateDetails": "Просмотреть подробности обновления"
+    "viewUpdateDetails": "Просмотреть подробности обновления",
+    "libraryWatcherActive": "Обновление медиатеки…"
   },
   "settings": {
     "title": "Настройки",
@@ -478,7 +487,6 @@
     "deviceInterface": "Интерфейс",
     "deviceManufacturer": "Производитель",
     "deviceType": "Тип",
-    "disconnect": "Отключить",
     "disconnectServerConfirm": "Вы уверены, что хотите отключиться от этого сервера?",
     "disconnectServerTitle": "Отключение сервера",
     "donate": "Поддержать",
@@ -631,7 +639,133 @@
     "coverMergeNone": "✓ Дубликатов обложек не найдено. Все обложки уникальны.",
     "coverMergeSuccess": "✓ Успешно объединено {covers} дубликатов в {albums} альбомах. Сэкономлено {space} МБ.",
     "coverMergeErrors": "⚠ Объединено {covers} обложек (сэкономлено {space} МБ) с {errors} ошибками. Проверьте консоль.",
-    "coverMergeFailed": "✗ Ошибка объединения обложек: {error}"
+    "coverMergeFailed": "✗ Ошибка объединения обложек: {error}",
+    "tabs": {
+      "general": {
+        "label": "Общие",
+        "subtitle": "Запуск, язык и горячие клавиши"
+      },
+      "sound": {
+        "label": "Звук",
+        "subtitle": "Устройство вывода, эквалайзер и громкость"
+      },
+      "playback": {
+        "label": "Воспроизведение",
+        "subtitle": "Автовоспроизведение и тексты песен"
+      },
+      "extensions": {
+        "label": "Расширения",
+        "subtitle": "Источники музыки, метаданных и текстов"
+      },
+      "library": {
+        "label": "Медиатека",
+        "subtitle": "Папки с музыкой, обложки и Subsonic"
+      },
+      "appearance": {
+        "label": "Внешний вид",
+        "subtitle": "Тема, цвета, фон и анимации"
+      },
+      "skins": {
+        "label": "Оформление",
+        "subtitle": "Установленные темы и CSS"
+      },
+      "account": {
+        "label": "Аккаунт",
+        "subtitle": "Профиль, синхронизация и скробблинг"
+      },
+      "privacy": {
+        "label": "Конфиденциальность и данные",
+        "subtitle": "Удалённое управление и база данных"
+      },
+      "about": {
+        "label": "О программе",
+        "subtitle": "Версия и обновления"
+      }
+    },
+    "startupPage": "Стартовая страница",
+    "startupPageDesc": "Страница, открывающаяся при запуске",
+    "startupHome": "Главная",
+    "startupTracks": "Треки",
+    "startupAlbums": "Альбомы",
+    "startupArtists": "Артисты",
+    "startupPlaylists": "Плейлисты",
+    "startupLikedSongs": "Любимые треки",
+    "startupDiscover": "Обзор",
+    "startupPlugins": "Плагины",
+    "startupListenBrainz": "ListenBrainz",
+    "startupSettings": "Настройки",
+    "startupLastVisited": "Последняя открытая страница",
+    "launchOnStartup": "Запуск вместе с системой",
+    "launchOnStartupDesc": "Автоматически запускать приложение при входе в систему",
+    "languageDesc": "Выберите язык интерфейса",
+    "limiter": "Ограничитель громкости",
+    "limiterDesc": "Предотвращает искажения при повышении громкости и усилении эквалайзера.",
+    "searchSettings": "Поиск настроек",
+    "exclusiveMode": "Монопольный режим ЦАП",
+    "exclusiveDesc": "Приложение занимает устройство вывода. Эквалайзер, ограничитель, ReplayGain и плавные переходы отключаются; регулировка громкости остаётся доступной. Другие приложения не смогут использовать устройство.",
+    "exclusiveUnsupported": "Режим не поддерживается на этой платформе.",
+    "exclusiveRequiresNative": "Требуется нативный аудиодрайвер.",
+    "exclusiveError": "Устройство отклонило монопольный доступ. Используется общий режим.",
+    "skipSilence": "Пропуск тишины",
+    "skipSilenceDesc": "Убирает тишину в начале и конце трека, сохраняя паузы внутри песни.",
+    "automix": "Автоматическое смешивание баса",
+    "automixDesc": "При переходе между треками переключает низкие частоты, чтобы избежать их наложения.",
+    "layoutMode": "Режим интерфейса",
+    "layoutModeDesc": "Выберите расположение элементов окна",
+    "layoutAuto": "Автоматически",
+    "layoutDesktop": "Компьютер",
+    "layoutMobile": "Телефон",
+    "layoutHybrid": "Смешанный",
+    "musicFolders": "Папки с музыкой",
+    "musicFoldersDesc": "Папки, включённые в сканирование медиатеки",
+    "loading": "Загрузка…",
+    "noMusicFolders": "Папки ещё не добавлены",
+    "rescan": "Сканировать повторно",
+    "removing": "Удаление…",
+    "rescanAll": "Сканировать всё",
+    "lyrics": "Тексты песен",
+    "lyricsSubtitle": "Источники и сохранённые тексты песен",
+    "lyricsRenderModeTitle": "Динамическое выравнивание",
+    "lyricsRenderModeDesc": "Выравнивать текст в соответствии со структурой песни.",
+    "lyricsRenderModeToggleLabel": "Переключить динамическое выравнивание",
+    "lyricsAutoFetchTitle": "Автоматически искать тексты",
+    "lyricsAutoFetchDesc": "Искать текст песни при начале воспроизведения.",
+    "lyricsAutoFetchToggleLabel": "Переключить автоматический поиск текстов",
+    "lyricsPriorityReorderDesc": "Перетащите источники или используйте стрелки для изменения порядка. Отключённые источники не используются.",
+    "lyricsPriorityResetDone": "Порядок источников восстановлен",
+    "advanced": "Дополнительно",
+    "delete": "Удалить",
+    "dragToReorder": "Перетащите для изменения порядка",
+    "moveUp": "Переместить {item} вверх",
+    "moveUpShort": "Вверх",
+    "moveDown": "Переместить {item} вниз",
+    "moveDownShort": "Вниз",
+    "toggleSource": "Включить {name}",
+    "general": "Общие",
+    "generalSubtitle": "Запуск, язык и горячие клавиши",
+    "hide": "Скрыть",
+    "show": "Показать",
+    "deviceInfo": "Информация об устройстве",
+    "crossfadeDuration": "Длительность перехода",
+    "clearCache": "Очистить кэш",
+    "clear": "Очистить",
+    "clearing": "Очистка…",
+    "username": "Имя пользователя",
+    "password": "Пароль",
+    "passwordSaved": "Оставьте пустым, чтобы сохранить текущий пароль",
+    "testConnection": "Проверить подключение",
+    "testing": "Проверка…",
+    "saving": "Сохранение…",
+    "removeFolder": "Удалить папку",
+    "removeFolderConfirm": "Удалить «{path}» из медиатеки? Записи треков будут удалены из базы, файлы останутся на диске.",
+    "folderRemovedWithCount": "Папка удалена, треков удалено из медиатеки: {count}.",
+    "toggleAutoplay": "Переключить автовоспроизведение",
+    "toggleCloseToTray": "Переключить сворачивание в трей",
+    "toggleDeveloperMode": "Переключить режим разработчика",
+    "toggleEqualizer": "Переключить эквалайзер",
+    "toggleLaunchOnStartup": "Переключить автозапуск",
+    "toggleLimiter": "Переключить ограничитель громкости",
+    "toggleRemoteControl": "Переключить удалённое управление"
   },
   "updatePopup": {
     "restartToUpdate": "Перезапустить для обновления",
@@ -804,7 +938,20 @@
     "tabArtists": "Артисты",
     "tabReleases": "Альбомы и релизы",
     "tryDifferentKeyword": "Попробуйте другое слово или написание",
-    "showAllCount": "Показать все ({count})"
+    "showAllCount": "Показать все ({count})",
+    "noTracksFoundFor": "Треки не найдены для",
+    "playAll": "Воспроизвести все",
+    "shuffle": "Перемешать",
+    "back": "Назад",
+    "backToSearch": "Вернуться к поиску",
+    "inLibrary": "В медиатеке",
+    "tabAll": "Все",
+    "tabSongs": "Треки",
+    "topSongs": "Популярные треки",
+    "provider": "Источник",
+    "allProviders": "Все источники",
+    "streamingVia": "Воспроизводится через",
+    "noStreamProvider": "Нет активного источника воспроизведения"
   },
   "emptyState": {
     "title": "Здесь пока пусто"

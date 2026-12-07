@@ -1224,7 +1224,7 @@
                 <Icon name={tab.icon} size={16} />
               </span>
               <div class="tab-label-group">
-                <span class="tab-title">{tab.label}</span>
+                <span class="tab-title">{$_(`settings.tabs.${tab.id}.label`)}</span>
               </div>
             </button>
           {/each}
@@ -1248,8 +1248,8 @@
             {#if currentTabInfo}
               <header class="category-header">
                 <div class="category-header-text">
-                  <h1 class="category-title">{currentTabInfo.label}</h1>
-                  <p class="category-subtitle">{currentTabInfo.subtitle}</p>
+                  <h1 class="category-title">{$_(`settings.tabs.${currentTabInfo.id}.label`)}</h1>
+                  <p class="category-subtitle">{$_(`settings.tabs.${currentTabInfo.id}.subtitle`)}</p>
                 </div>
               </header>
             {/if}
@@ -1335,7 +1335,7 @@
           <span class="mobile-header-title">
             {showEqEditor
               ? $_("settings.equalizer", { default: "Equalizer" })
-              : (TABS.find((t) => t.id === mobileDetailTab)?.label ?? "")}
+              : $_(`settings.tabs.${mobileDetailTab}.label`)}
           </span>
         {:else}
           <div class="mobile-main-title">
@@ -1435,8 +1435,8 @@
                   <Icon name={tab.icon} size={18} />
                 </div>
                 <div class="mobile-category-info">
-                  <span class="mobile-category-name">{tab.label}</span>
-                  <span class="mobile-category-sub">{tab.subtitle}</span>
+                  <span class="mobile-category-name">{$_(`settings.tabs.${tab.id}.label`)}</span>
+                  <span class="mobile-category-sub">{$_(`settings.tabs.${tab.id}.subtitle`)}</span>
                 </div>
                 <div class="mobile-category-chevron">
                   <Icon name="chevron-right" size={18} />

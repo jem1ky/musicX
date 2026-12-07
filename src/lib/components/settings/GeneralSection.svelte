@@ -71,7 +71,7 @@
   function changeLanguage(code: string) {
     locale.set(code);
     try {
-      localStorage.setItem('locale', code);
+      localStorage.setItem('audion_language', code);
     } catch {}
     languageDropdownOpen = false;
   }
