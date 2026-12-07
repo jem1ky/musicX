@@ -97,19 +97,6 @@
     }
   }
 
-  async function openSubmit() {
-    if (!browser) return;
-    const url = 'https://dupitydumb.github.io/audion-theme/submit.html';
-    if (isTauri()) {
-      try {
-        const { openUrl } = await import('@tauri-apps/plugin-opener');
-        await openUrl(url);
-        return;
-      } catch {}
-    }
-    window.open(url, '_blank');
-  }
-
   // Auto-load when section opens
   $: if (open && state === 'idle') loadThemes();
 </script>
@@ -128,9 +115,6 @@
           Loading community skins…
         {/if}
       </span>
-      <button class="btn-submit" on:click={openSubmit}>
-        {$_('settings.submitTheme', { default: 'Submit a theme' })}
-      </button>
     </div>
 
     {#if state === 'loading'}
@@ -242,9 +226,6 @@
               Loading community skins…
             {/if}
           </span>
-          <button class="btn-submit" on:click={openSubmit}>
-            {$_('settings.submitTheme', { default: 'Submit a theme' })}
-          </button>
         </div>
 
         {#if state === 'loading'}
