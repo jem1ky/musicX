@@ -912,12 +912,9 @@
     .player-bar {
         height: var(--player-height);
         background-color: var(--player-bg, var(--bg-elevated));
-        background: color-mix(in srgb, var(--player-bg, var(--bg-elevated)) 85%, transparent);
-        backdrop-filter: blur(24px) saturate(180%);
-        -webkit-backdrop-filter: blur(24px) saturate(180%);
         transition: background-color var(--transition-slow, 400ms ease), color var(--transition-slow, 400ms ease);
         border-top: 1px solid var(--border-color);
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+        box-shadow: none;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
         align-items: center;
